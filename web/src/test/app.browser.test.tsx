@@ -1738,3 +1738,25 @@ test("Round 4.31: More screen renders Privacy Policy link pointing to /privacy.h
   const settingsScreen = await renderApp("/settings");
   await expect.element(settingsScreen.getByTestId("privacy-policy-link")).toBeVisible();
 });
+
+test("Round 4.32: Settings and More screens render Discord invite link opening in external tab", async () => {
+  const screen = await renderApp("/settings");
+
+  const discordLink = screen.getByTestId("discord-invite-link");
+  await expect.element(discordLink).toBeVisible();
+  await expect.element(discordLink).toHaveAttribute("target", "_blank");
+  await expect.element(discordLink).toHaveAttribute("rel", "noopener noreferrer");
+  await expect.element(discordLink).toHaveAttribute("href", "https://discord.gg/gwh2VCwKzw");
+  await expect
+    .element(discordLink)
+    .toHaveAttribute("aria-label", "Discord — opens in an external browser");
+  await expect.element(screen.getByText("Discord")).toBeInTheDocument();
+  await expect
+    .element(screen.getByText("Chat with other learners in #over-your-shoulder"))
+    .toBeInTheDocument();
+
+  // Also verify on /more
+  await screen.unmount();
+  const moreScreen = await renderApp("/more");
+  await expect.element(moreScreen.getByTestId("discord-invite-link")).toBeVisible();
+});

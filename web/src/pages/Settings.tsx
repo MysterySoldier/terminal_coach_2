@@ -1,4 +1,4 @@
-import { Cloud, Compass, ExternalLink, LogIn, LogOut, Moon, RefreshCw, RotateCcw, Shield, Sun, Terminal, User, Volume2 } from "lucide-react";
+import { Cloud, Compass, ExternalLink, LogIn, LogOut, MessageSquare, Moon, RefreshCw, RotateCcw, Shield, Sun, Terminal, User, Volume2 } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 
 import { ReportBugIcon } from "@/components/BugReportSheet";
@@ -908,6 +908,29 @@ export default function Settings({ isMorePage = false }: { isMorePage?: boolean 
             </div>
             <p className="mt-0.5 text-xs text-muted-foreground">
               Data collection, cloud progress sync, and local storage policy
+            </p>
+          </div>
+          <ExternalLink className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+        </a>
+      </section>
+
+      {/* Discord */}
+      <section aria-label="Discord community" className="rounded-2xl border border-border bg-card p-4">
+        <a
+          href="https://discord.gg/gwh2VCwKzw"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Discord — opens in an external browser"
+          data-testid="discord-invite-link"
+          className="flex items-center justify-between gap-3 text-left transition-colors hover:opacity-90"
+        >
+          <div className="min-w-0">
+            <div className="flex items-center gap-1.5 font-mono text-xs font-semibold text-foreground">
+              <MessageSquare className="h-3.5 w-3.5 text-sky-400" aria-hidden />
+              Discord
+            </div>
+            <p className="mt-0.5 text-xs text-muted-foreground">
+              Chat with other learners in #over-your-shoulder
             </p>
           </div>
           <ExternalLink className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
