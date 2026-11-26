@@ -239,9 +239,9 @@ export default function ModesHome() {
       <header className="flex items-center justify-between gap-2 px-0.5 pt-1">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="font-sans text-2xl font-bold tracking-tight text-foreground">Over Your Shoulder</h1>
+            <h1 className="font-sans text-2xl font-bold tracking-tight text-foreground">Coach Echo</h1>
           </div>
-          <p className="font-mono text-xs text-muted-foreground">Learn Linux with Coach Echo over your shoulder</p>
+          <p className="font-mono text-xs text-muted-foreground">Over Your Shoulder: Learn Linux</p>
         </div>
         <div className="flex flex-wrap items-center justify-end gap-2 font-mono text-[11px] text-muted-foreground">
           <button
@@ -256,12 +256,6 @@ export default function ModesHome() {
             />
             {account ? `${promptUsername}@coach` : "Sign in"}
           </button>
-          <span className="inline-flex items-center gap-1">
-            <span className="h-2 w-2 rounded-full bg-emerald-400" aria-hidden /> pass
-          </span>
-          <span className="inline-flex items-center gap-1">
-            <span className="h-2 w-2 rounded-full bg-amber-400" aria-hidden /> 3d lock
-          </span>
         </div>
       </header>
 

@@ -31,11 +31,11 @@ async function renderApp(initialPath = "/", options?: { firstRunTour?: boolean }
   );
 }
 
-test("main screen: renders NeoServer layout with Over Your Shoulder title + Learn Linux with Coach Echo over your shoulder subtitle, no header speaker button, 4 mode cards, OVERLOAD badge, 3 rings per card (no bottom panels), and 5-item bottom nav", async () => {
+test("main screen: renders NeoServer layout with Coach Echo title + Over Your Shoulder: Learn Linux subtitle, no header speaker button, 4 mode cards, OVERLOAD badge, 3 rings per card (no bottom panels), and 5-item bottom nav", async () => {
   const screen = await renderApp("/");
 
-  await expect.element(screen.getByRole("heading", { name: "Over Your Shoulder", exact: true })).toBeInTheDocument();
-  await expect.element(screen.getByText("Learn Linux with Coach Echo over your shoulder", { exact: true })).toBeInTheDocument();
+  await expect.element(screen.getByRole("heading", { name: "Coach Echo", exact: true })).toBeInTheDocument();
+  await expect.element(screen.getByText("Over Your Shoulder: Learn Linux", { exact: true })).toBeInTheDocument();
   expect(document.querySelector('[data-testid="coach-echo-intro-replay"]')).toBeNull();
   await expect.element(screen.getByText(/16 real sysadmin jobs/i)).not.toBeInTheDocument();
   await expect.element(screen.getByTestId("mode-card-easy")).toBeInTheDocument();
@@ -77,18 +77,20 @@ test("main screen: renders NeoServer layout with Over Your Shoulder title + Lear
   await expect.element(nav.getByRole("link", { name: "More" })).toBeInTheDocument();
 });
 
-test("modes screen header: renders no speaker button while keeping title, subtitle, and sign-in pill intact", async () => {
+test("modes screen header: renders no speaker button while keeping title, subtitle, and sign-in pill intact, and removes pass/3d lock legend", async () => {
   const screen = await renderApp("/");
 
-  const heading = screen.getByRole("heading", { name: "Over Your Shoulder", exact: true });
+  const heading = screen.getByRole("heading", { name: "Coach Echo", exact: true });
   await expect.element(heading).toBeInTheDocument();
-  await expect.element(screen.getByText("Learn Linux with Coach Echo over your shoulder", { exact: true })).toBeInTheDocument();
+  await expect.element(screen.getByText("Over Your Shoulder: Learn Linux", { exact: true })).toBeInTheDocument();
   await expect.element(screen.getByTestId("modes-auth-button")).toHaveTextContent("Sign in");
 
   const headerEl = heading.element().closest("header")!;
   expect(headerEl).not.toBeNull();
   expect(headerEl.querySelector('[data-testid="coach-echo-intro-replay"]')).toBeNull();
   expect(headerEl.querySelector('[aria-label*="Replay" i]')).toBeNull();
+  expect(headerEl.textContent).not.toMatch(/\bpass\b/);
+  expect(headerEl.textContent).not.toMatch(/3d lock/);
   const headerButtons = Array.from(headerEl.querySelectorAll("button"));
   expect(headerButtons).toHaveLength(1);
   expect(headerButtons[0]?.getAttribute("data-testid")).toBe("modes-auth-button");
@@ -137,9 +139,9 @@ test("intro audio: attempts autoplay after 3s, falls back immediately to first t
 
     // Returning to Modes in the same session: neither waiting 3s nor tapping plays again
     await screen.getByRole("navigation", { name: "Bottom navigation" }).getByRole("link", { name: "Modes" }).click();
-    await expect.element(screen.getByRole("heading", { name: "Over Your Shoulder", exact: true })).toBeInTheDocument();
+    await expect.element(screen.getByRole("heading", { name: "Coach Echo", exact: true })).toBeInTheDocument();
     await vi.advanceTimersByTimeAsync(3500);
-    await screen.getByText("Learn Linux with Coach Echo over your shoulder", { exact: true }).click();
+    await screen.getByText("Over Your Shoulder: Learn Linux", { exact: true }).click();
     expect(introPlayCount()).toBe(2);
 
     await screen.unmount();
@@ -158,7 +160,7 @@ test("intro audio: attempts autoplay after 3s, falls back immediately to first t
     await expect.poll(() => window.sessionStorage.getItem("coachEchoIntroPlayed")).toBe("1");
 
     // Subsequent tap does not replay once autoplay already succeeded
-    await pwaScreen.getByText("Learn Linux with Coach Echo over your shoulder", { exact: true }).click();
+    await pwaScreen.getByText("Over Your Shoulder: Learn Linux", { exact: true }).click();
     expect(introPlayCount()).toBe(1);
 
     // Opening Coach after intro already played on Modes shows Easy menu and does NOT replay intro
@@ -1600,11 +1602,11 @@ test("Round 4.18: Who's Who narration + speaker button, first-run guided tour wi
 test("Round 4.28: app display name is Over Your Shoulder while coach character remains Coach Echo", async () => {
   const screen = await renderApp("/");
 
-  // 1. App header title & subtitle on home/Modes screen
-  const headerHeading = screen.getByRole("heading", { name: "Over Your Shoulder", exact: true });
+  // 1. App header title & subtitle on home/Modes screen (Round 4.34: Coach Echo + Over Your Shoulder: Learn Linux)
+  const headerHeading = screen.getByRole("heading", { name: "Coach Echo", exact: true });
   await expect.element(headerHeading).toBeInTheDocument();
   await expect
-    .element(screen.getByText("Learn Linux with Coach Echo over your shoulder", { exact: true }))
+    .element(screen.getByText("Over Your Shoulder: Learn Linux", { exact: true }))
     .toBeInTheDocument();
 
   // 2. Tab title is "Over Your Shoulder"
