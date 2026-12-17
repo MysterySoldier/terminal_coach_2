@@ -5,7 +5,9 @@
 
 const DB_NAME = "linuxplus-tts";
 const STORE = "clips";
-const DB_VERSION = 1;
+// Bump DB_VERSION whenever bundled clip audio is replaced under the same cache keys
+// (v1 -> v2: Coach Echo avocado_v2:qvd_04911 voice swap) so stale blobs are purged on upgrade.
+const DB_VERSION = 2;
 
 let dbPromise: Promise<IDBDatabase | null> | null = null;
 
@@ -19,7 +21,13 @@ function openDb(): Promise<IDBDatabase | null> {
     try {
       const request = indexedDB.open(DB_NAME, DB_VERSION);
       request.onupgradeneeded = () => {
-        if (!request.result.objectStoreNames.contains(STORE)) request.result.createObjectStore(STORE);
+        const db = request.result;
+        if (!db.objectStoreNames.contains(STORE)) {
+          db.createObjectStore(STORE);
+        } else {
+          // Clear previously cached audio blobs (e.g. old voice) on version upgrade.
+          request.transaction?.objectStore(STORE).clear();
+        }
       };
       request.onsuccess = () => resolve(request.result);
       request.onerror = () => resolve(null);

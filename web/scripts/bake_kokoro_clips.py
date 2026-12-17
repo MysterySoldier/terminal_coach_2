@@ -1,7 +1,14 @@
 #!/usr/bin/env python3
-"""Bake all Kokoro af_heart clips for Terminal Coach.
-Reads web/public/audio/manifest.json (`spoken` field, already normalized via pronounce.ts)
-and writes web/public/audio/<file> (.mp3). Voice: af_heart only (kokoro-v1.0).
+"""DEPRECATED — DO NOT RUN FOR PRODUCTION AUDIO.
+
+Previously baked Kokoro `af_heart` (female) clips into `web/public/audio/`.
+Coach Echo's app voice is `avocado_v2:qvd_04911` (Round 4.36 voice swap,
+2026-12-16). Running this script against `web/public/audio/` would inject or
+overwrite clips with the wrong Kokoro `af_heart` voice.
+
+`web/public/audio/manifest.json` (`spoken` field, normalized via `pronounce.ts`)
+remains the valid text source of truth for Coach Echo (`avocado_v2:qvd_04911`)
+re-bakes, but audio must be synthesized in Coach Echo's voice — never Kokoro.
 """
 import json
 import os
@@ -63,11 +70,21 @@ def _job(job):
 
 
 def main():
+    if "--force-deprecated-kokoro" not in sys.argv:
+        print(
+            "ABORTED: bake_kokoro_clips.py is deprecated.\n"
+            "Coach Echo's app voice is avocado_v2:qvd_04911 — do NOT bake Kokoro af_heart\n"
+            "clips into web/public/audio/. Pass --force-deprecated-kokoro only for\n"
+            "explicit local experimentation outside production audio.",
+            file=sys.stderr,
+        )
+        return 1
+    args = [a for a in sys.argv[1:] if a != "--force-deprecated-kokoro"]
     with open(MANIFEST) as f:
         jobs = json.load(f)
     prefix = os.environ.get("KOKORO_KEY_PREFIX", "")
-    if len(sys.argv) > 1 and sys.argv[1].startswith("--prefix="):
-        prefix = sys.argv[1].split("=", 1)[1]
+    if args and args[0].startswith("--prefix="):
+        prefix = args[0].split("=", 1)[1]
     if prefix:
         jobs = [j for j in jobs if j.get("key", "").startswith(prefix)]
     os.makedirs(OUT_DIR, exist_ok=True)

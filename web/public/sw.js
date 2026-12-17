@@ -2,7 +2,7 @@ const BUILD_ID = "__COACH_ECHO_BUILD_ID__";
 const BASE_PATH = self.location.pathname.replace(/\/sw\.js$/, "");
 const CACHE_PREFIX = BASE_PATH ? "coach-echo-2-subpath" : "coach-echo";
 const SHELL_CACHE = `${CACHE_PREFIX}-shell-${BUILD_ID}`;
-const AUDIO_CACHE = `${CACHE_PREFIX}-audio-v1`;
+const AUDIO_CACHE = `${CACHE_PREFIX}-audio-v2`;
 const SHELL_ROOT = `${BASE_PATH}/`;
 
 const RAW_PRECACHE_URLS = [
@@ -58,7 +58,11 @@ self.addEventListener("activate", (event) => {
       const keys = await caches.keys();
       await Promise.all(
         keys
-          .filter((key) => key.startsWith(`${CACHE_PREFIX}-shell-`) && key !== SHELL_CACHE)
+          .filter(
+            (key) =>
+              (key.startsWith(`${CACHE_PREFIX}-shell-`) && key !== SHELL_CACHE) ||
+              (key.startsWith(`${CACHE_PREFIX}-audio-`) && key !== AUDIO_CACHE),
+          )
           .map((key) => caches.delete(key)),
       );
       await self.clients.claim();

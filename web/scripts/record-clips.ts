@@ -1,12 +1,12 @@
 /**
- * Pre-bake pipeline for Kokoro af_heart narration in Terminal Coach.
+ * Clip manifest builder for Coach Echo (`avocado_v2:qvd_04911`) narration in Terminal Coach.
  *
- * Builds the clip manifest for all 16 coach jobs across Easy, Medium, Hard,
- * and Extreme (preserving existing pre-baked base entries in manifest.json so
- * all 866 Kokoro af_heart clips remain accounted for) and writes
- * `web/public/audio/manifest.json`.
+ * Builds the clip manifest for all coach jobs across Easy, Medium, Hard,
+ * and Extreme (preserving existing pre-baked base entries in manifest.json)
+ * and writes `web/public/audio/manifest.json`.
  *
- * Voice: Kokoro af_heart only (kokoro-v1.0). Zero Bella, zero speechSynthesis.
+ * Audio voice: Coach Echo (`avocado_v2:qvd_04911`). Do NOT re-bake clips with
+ * Kokoro `af_heart` (female voice) — see `bake_kokoro_clips.py` deprecation note.
  */
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -25,7 +25,11 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const OUT_DIR = join(__dirname, "..", "public", "audio");
 const MANIFEST_PATH = join(OUT_DIR, "manifest.json");
 
-/** Must match web/src/hooks/useCardAudio.tsx. */
+/**
+ * Legacy filename-hash namespace constants — MUST match `web/src/hooks/useCardAudio.tsx`.
+ * Actual audio clips are baked in Coach Echo's voice (`avocado_v2:qvd_04911`);
+ * do NOT change these strings without renaming all hashed `.mp3` files.
+ */
 const VOICE_ID = "kokoro-af_heart";
 const MODEL_ID = "kokoro-v1.0";
 

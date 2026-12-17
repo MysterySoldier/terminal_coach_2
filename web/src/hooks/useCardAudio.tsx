@@ -8,10 +8,15 @@ import { loadState, saveState } from "@/lib/storage";
 import { getClip, hashText, putClip } from "@/lib/tts-cache";
 
 /**
- * Kokoro af_heart — the voice for this app. Clips are pre-baked Kokoro
- * recordings bundled under public/audio (see web/scripts/record-clips.ts)
- * and cached in IndexedDB. No ElevenLabs, no Rork toolkit call, no
- * speechSynthesis / device-voice fallback.
+ * Coach Echo voice (`avocado_v2:qvd_04911`) — the voice for this app.
+ * Clips are pre-baked Coach Echo recordings bundled under `public/audio`
+ * (indexed by `web/public/audio/manifest.json`, built via `web/scripts/record-clips.ts`)
+ * and cached in IndexedDB. Do NOT re-bake clips with Kokoro `af_heart`.
+ *
+ * WARNING: `VOICE_ID` and `MODEL_ID` below are legacy cache-key namespace strings
+ * kept unchanged ONLY because on-disk `.mp3` filenames are FNV-1a hashes of
+ * `${VOICE_ID}:${MODEL_ID}:${key}:${hashText(spoken)}`. Changing them without
+ * renaming every hashed clip breaks audio lookup.
  */
 const VOICE_ID = "kokoro-af_heart";
 const MODEL_ID = "kokoro-v1.0";
@@ -20,8 +25,8 @@ const AUTO_READ_KEY = "audio-autoread";
 export type AudioPhase = "idle" | "loading" | "playing";
 
 /**
- * Kokoro af_heart flashcard narration + Linux pronunciation layer, clips
- * cached in IndexedDB, one shared player so clips never overlap.
+ * Coach Echo (`avocado_v2:qvd_04911`) narration + Linux pronunciation layer,
+ * clips cached in IndexedDB, one shared player so clips never overlap.
  */
 export const [CardAudioProvider, useCardAudio] = createContextHook(() => {
   const [autoRead, setAutoRead] = useState<boolean>(() => loadState<boolean>(AUTO_READ_KEY, true));
@@ -144,8 +149,8 @@ export const [CardAudioProvider, useCardAudio] = createContextHook(() => {
   }, []);
 
   /**
-   * Bundled Kokoro clip, or a clip already cached in IndexedDB. No network
-   * voice generation and no device-voice fallback.
+   * Bundled Coach Echo clip, or a clip already cached in IndexedDB. No network
+   * voice generation.
    */
   const loadClip = useCallback((cacheKey: string, _spoken: string, logicalKey?: string): Promise<Blob | null> => {
     const pending = inflight.current.get(cacheKey);
@@ -178,7 +183,7 @@ export const [CardAudioProvider, useCardAudio] = createContextHook(() => {
       try {
         blob = await loadClip(clipKey(key, spoken), spoken, key);
       } catch (error) {
-        console.warn("Kokoro clip unavailable", { reason: error instanceof Error ? error.message : "unknown" });
+        console.warn("Bundled audio clip unavailable", { reason: error instanceof Error ? error.message : "unknown" });
       }
       if (tokenRef.current !== token) return;
       if (!blob) {

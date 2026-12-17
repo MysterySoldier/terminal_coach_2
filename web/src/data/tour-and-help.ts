@@ -1,6 +1,6 @@
 /**
  * Round 4.18 — Who's Who narration, first-run guided tour, and 13 page-help clips.
- * Voice: Kokoro af_heart (first person as Coach Echo).
+ * Voice: Coach Echo (`avocado_v2:qvd_04911`, first person as Coach Echo).
  */
 
 export const TOUR_DONE_STORAGE_KEY = "coach:tour-done:v1";
