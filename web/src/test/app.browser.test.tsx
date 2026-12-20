@@ -172,7 +172,8 @@ test("intro audio: attempts autoplay after 3s, falls back immediately to first t
     // Opening an active job coach view: tapping instructions speaker plays, and switching bottom-nav tabs stops playing audio immediately
     await pwaScreen.getByRole("navigation", { name: "Bottom navigation" }).getByRole("link", { name: "Jobs" }).click();
     await pwaScreen.getByTestId("job-row-coach-sb-chmod-750").click();
-    await expect.element(pwaScreen.getByRole("heading", { name: "Coach Echo — Over Your Shoulder", exact: true })).toBeInTheDocument();
+    await expect.element(pwaScreen.getByRole("heading", { name: "Coach Echo - Lock down deploy.sh", exact: true })).toBeInTheDocument();
+    await expect.element(pwaScreen.getByTestId("coach-job-ticket")).toHaveTextContent("Job ticket # 004");
     const instrBtn = pwaScreen.getByTestId("hear-instructions-button");
     await instrBtn.click();
     await expect.poll(() => playedSources.filter((src) => src.startsWith("blob:")).length).toBe(1);
@@ -224,7 +225,9 @@ test("navigation: mode card links to mode's 50-job list, and clicking a job open
   await chmodRow.click();
 
   // Opens moved Coach job screen directly on Job 4 in Hard mode
-  await expect.element(screen.getByText(new RegExp(`Job 4 of ${TOTAL_JOBS}: Lock down deploy\\.sh`))).toBeInTheDocument();
+  await expect.element(screen.getByRole("heading", { name: "Coach Echo - Lock down deploy.sh", exact: true })).toBeInTheDocument();
+  await expect.element(screen.getByTestId("coach-job-ticket")).toHaveTextContent("Job ticket # 004");
+  await expect.element(screen.getByText(new RegExp(`Job 4 of ${TOTAL_JOBS}: Lock down deploy\\.sh`))).not.toBeInTheDocument();
   const input = screen.getByLabelText(/user@coach/);
   await input.fill("chmod 750 deploy.sh");
   const el = input.element() as HTMLInputElement;
@@ -1785,6 +1788,13 @@ test("safe-area top/bottom padding on app shell and Coach input autoCorrect=off"
   const coachInput = coachScreen.getByTestId("coach-command-input");
   await expect.element(coachInput).toHaveAttribute("autocorrect", "off");
   await expect.element(coachInput).toHaveAttribute("autocomplete", "off");
-  await expect.element(coachInput).toHaveAttribute("autocapitalize", "off");
+  await expect.element(coachInput).toHaveAttribute("autocapitalize", "none");
   await expect.element(coachInput).toHaveAttribute("spellcheck", "false");
+
+  // Also verify zero-padded ticket # 050 on the 50th job
+  await coachScreen.unmount();
+  const job50Screen = await renderApp("/coach?mode=hard&job=coach-default-target");
+  await expect.element(job50Screen.getByRole("heading", { name: "Coach Echo - Change default systemd target to multi-user", exact: true })).toBeInTheDocument();
+  await expect.element(job50Screen.getByTestId("coach-job-ticket")).toHaveTextContent("Job ticket # 050");
+  await expect.element(job50Screen.getByText(/Job 50 of 50:/)).not.toBeInTheDocument();
 });

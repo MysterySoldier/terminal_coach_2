@@ -78,7 +78,7 @@ interface Line {
   id: number;
   kind: "input" | "output" | "error";
   text: string;
-  isTitle?: boolean;
+  isJobIntro?: boolean;
   cwd?: string;
   command?: string;
 }
@@ -291,13 +291,7 @@ export default function Coach({ initialMode, initialJobId, terminalFocus = false
       if (targetMode === "extreme" && nextExtremeStatus === "locked") {
         const waitWords = lockRemainingWords(nextExtremeRecord?.nextRetestAt ?? null);
         setLines([
-          {
-            id: lineIdRef.current++,
-            kind: "output",
-            text: `Job ${index + 1} of ${COACH_JOBS.length}: ${next.title}`,
-            isTitle: true,
-          },
-          { id: lineIdRef.current++, kind: "output", text: next.job },
+          { id: lineIdRef.current++, kind: "output", text: next.job, isJobIntro: true },
           {
             id: lineIdRef.current++,
             kind: "output",
@@ -322,13 +316,7 @@ export default function Coach({ initialMode, initialJobId, terminalFocus = false
             : "The coach points. It never gives you the command.";
 
       const initialLines: Line[] = [
-        {
-          id: lineIdRef.current++,
-          kind: "output",
-          text: `Job ${index + 1} of ${COACH_JOBS.length}: ${next.title}`,
-          isTitle: true,
-        },
-        { id: lineIdRef.current++, kind: "output", text: next.job },
+        { id: lineIdRef.current++, kind: "output", text: next.job, isJobIntro: true },
         { id: lineIdRef.current++, kind: "output", text: framingLine },
       ];
 
@@ -948,9 +936,12 @@ export default function Coach({ initialMode, initialJobId, terminalFocus = false
     return <EasyMode onSelectMode={handleSelectMode} />;
   }
 
+  const jobTicketNumber = String(jobIndex + 1).padStart(3, "0");
+
   return (
     <div className="w-full min-w-0 max-w-full space-y-2 sm:space-y-3">
-      <div
+      <header
+        data-testid="coach-job-header"
         className={cn(
           "relative overflow-hidden rounded-lg border bg-card",
           isEasy ? "border-sky-500/50" : isMedium ? "border-emerald-500/50" : "border-border",
@@ -966,17 +957,14 @@ export default function Coach({ initialMode, initialJobId, terminalFocus = false
               aria-hidden
             />
             <div className="min-w-0 flex-1">
-              <h1 className="truncate font-mono text-sm font-semibold text-foreground sm:text-base">
-                Coach Echo — Over Your Shoulder
+              <h1 className="break-words font-mono text-sm font-semibold leading-snug text-foreground [text-shadow:none] sm:text-base">
+                Coach Echo - {job.title}
               </h1>
-              <p className="truncate font-mono text-[11px] text-muted-foreground sm:text-xs">
-                {isExtreme
-                  ? "Extreme: cold only, first try in this session, then a cold retest three days later."
-                  : isMedium
-                    ? "Medium: shadow typing + plain-words walkthrough. Type every character yourself, then run it."
-                    : isEasy
-                      ? "Easy: pick each word in order to learn what it means and build the command."
-                      : "No points, no streaks, no leaderboard. The only score is what you can do cold — solving with a hint records as passed with hint, distinct from a cold pass."}
+              <p
+                data-testid="coach-job-ticket"
+                className="tnum font-mono text-[11px] text-muted-foreground [text-shadow:none] sm:text-xs"
+              >
+                Job ticket # {jobTicketNumber}
               </p>
             </div>
           </div>
@@ -995,7 +983,7 @@ export default function Coach({ initialMode, initialJobId, terminalFocus = false
             </div>
           ) : null}
         </div>
-      </div>
+      </header>
 
       {/* Mode picker */}
       <section aria-label="Coach mode" className="flex flex-wrap items-center gap-1 rounded-lg border border-border bg-card px-2.5 py-1.5 sm:gap-2 sm:p-3">
@@ -1164,8 +1152,8 @@ export default function Coach({ initialMode, initialJobId, terminalFocus = false
         )}
       >
         {lines.map((line) =>
-          line.isTitle ? (
-            <div key={line.id} className="flex items-center justify-between gap-2">
+          line.isJobIntro ? (
+            <div key={line.id} className="flex items-start justify-between gap-2">
               <p className="min-w-0 flex-1 whitespace-pre-wrap break-words text-phosphor/90">{line.text}</p>
               <div className="flex shrink-0 items-center gap-1.5">
                 <button
@@ -1447,7 +1435,7 @@ export default function Coach({ initialMode, initialJobId, terminalFocus = false
               onChange={handleInputChange}
               onKeyDown={handleKeyDown}
               autoComplete="off"
-              autoCapitalize="off"
+              autoCapitalize="none"
               autoCorrect="off"
               spellCheck={false}
               style={commandColor ? { color: commandColor } : undefined}

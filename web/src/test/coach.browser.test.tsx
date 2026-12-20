@@ -79,32 +79,38 @@ test("coach: the website-down job is solved cold and survives the reboot test", 
   try {
     const screen = await renderCoach();
 
-    await expect.element(screen.getByRole("heading", { name: "Coach Echo — Over Your Shoulder", exact: true })).toBeInTheDocument();
+    await expect.element(screen.getByRole("heading", { name: "Coach Echo - The website is down", exact: true })).toBeInTheDocument();
+    await expect.element(screen.getByTestId("coach-job-ticket")).toHaveTextContent("Job ticket # 001");
+    await expect.element(screen.getByText("Coach Echo — Over Your Shoulder")).not.toBeInTheDocument();
     await expect.element(screen.getByText("Over Your Shoulder — Coach")).not.toBeInTheDocument();
-    await expect.element(screen.getByText(/Job 1 of \d+: The website is down/)).toBeInTheDocument();
-    await expect.element(screen.getByText(/No points, no streaks/)).toBeInTheDocument();
+    await expect.element(screen.getByText(/Job 1 of \d+: The website is down/)).not.toBeInTheDocument();
+    await expect.element(screen.getByText(/No points, no streaks/)).not.toBeInTheDocument();
+
+    // Header is crisp: no blur, backdrop-blur, or text-shadow
+    const headerEl = screen.getByTestId("coach-job-header").element();
+    const h1El = screen.getByRole("heading", { name: "Coach Echo - The website is down", exact: true }).element();
+    expect(headerEl.className).not.toMatch(/backdrop-blur|blur-/);
+    expect(window.getComputedStyle(h1El).textShadow).toBe("none");
+    expect(window.getComputedStyle(h1El).filter).toBe("none");
 
     // Echo intro plays once when Coach opens if not yet played in session; coach instructions do NOT auto-play.
     await expect.poll(() => window.sessionStorage.getItem("coachEchoIntroPlayed")).toBe("1");
     expect(playedSources.filter((src) => src.endsWith("/audio/coach-echo-intro.mp3"))).toHaveLength(1);
     expect(playedSources.filter((src) => src.startsWith("blob:"))).toHaveLength(0);
 
-    // Speaker button sits in the same row as the Job title line, above the job description text; restart icon sits right next to it.
-    const titleLineEl = screen.getByText(/Job 1 of \d+: The website is down/).element();
+    // Card starts directly with the job text; speaker and restart icons sit right next to it at the top of the card.
+    const terminalLog = document.querySelector('[aria-label="Terminal output"]')!;
     const jobTextEl = screen.getByText(/Your job: get it back up/).element();
     const instrSpeaker = screen.getByTestId("hear-instructions-button");
     const hardRestartBtn = screen.getByTestId("restart-job-button");
-    expect(titleLineEl.parentElement).toBe(instrSpeaker.element().parentElement?.parentElement);
-    expect(instrSpeaker.element().compareDocumentPosition(jobTextEl) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(jobTextEl.getBoundingClientRect().top).toBeGreaterThanOrEqual(
-      instrSpeaker.element().getBoundingClientRect().bottom,
-    );
+    expect(terminalLog.firstElementChild).toBe(jobTextEl.parentElement);
+    expect(jobTextEl.parentElement).toBe(instrSpeaker.element().parentElement?.parentElement);
     expect(hardRestartBtn.element().textContent?.trim()).toBe("");
-    expect(document.querySelector('[aria-label="Terminal output"]')!.contains(hardRestartBtn.element())).toBe(true);
+    expect(terminalLog.contains(hardRestartBtn.element())).toBe(true);
     expect(instrSpeaker.element().getBoundingClientRect().right).toBeLessThanOrEqual(
       hardRestartBtn.element().getBoundingClientRect().left,
     );
-    await expect.element(screen.getByText(/Job 1 of \d+ ·/)).not.toBeInTheDocument();
+    await expect.element(screen.getByText(/Job 1 of \d+/)).not.toBeInTheDocument();
     await expect.element(instrSpeaker).toHaveAttribute("aria-pressed", "false");
     await instrSpeaker.click();
     await expect.element(instrSpeaker).toHaveAttribute("aria-pressed", "true");
@@ -165,11 +171,16 @@ test("coach: '?' hint icon costs the cold pass, bottom next-job button advances 
   await screen.getByTestId("next-job-button").click(); // -> Job 2
   await screen.getByTestId("next-job-button").click(); // -> Job 3
   await screen.getByTestId("next-job-button").click(); // -> Job 4
-  await expect.element(screen.getByText(/Job 4 of \d+: Lock down deploy\.sh/)).toBeInTheDocument();
+  await expect.element(screen.getByRole("heading", { name: "Coach Echo - Lock down deploy.sh", exact: true })).toBeInTheDocument();
+  await expect.element(screen.getByTestId("coach-job-ticket")).toHaveTextContent("Job ticket # 004");
+  await expect.element(screen.getByText(/Job 4 of \d+: Lock down deploy\.sh/)).not.toBeInTheDocument();
+
+  // Ask for a hint on Job 4 so solving it records as passed with hint rather than a cold pass.
+  await screen.getByRole("button", { name: /^Hint/ }).click();
 
   await typeCommand(screen, "chmod 750 deploy.sh");
   await expect.element(screen.getByText(/Proof — all three must be true/)).toBeInTheDocument();
-  await expect.element(screen.getByText(/passed with hint/i)).toBeInTheDocument();
+  await expect.element(screen.getByText(/passed with hint/i).first()).toBeInTheDocument();
 
   // ls -l shows the new mode — the shell told the truth.
   await typeCommand(screen, "ls -l deploy.sh");
@@ -587,7 +598,9 @@ test("new jobs 11, 12, and 24: open and pass in Medium and Hard terminal modes",
   // 2. Job 24 (coach-deleted-open-file) in Hard mode
   await screen.getByRole("navigation", { name: "Bottom navigation" }).getByRole("link", { name: "Jobs" }).click();
   await screen.getByTestId("job-row-coach-deleted-open-file").click();
-  await expect.element(screen.getByText(/Job \d+ of \d+: A deleted file is still eating the disk/)).toBeInTheDocument();
+  await expect.element(screen.getByRole("heading", { name: "Coach Echo - A deleted file is still eating the disk", exact: true })).toBeInTheDocument();
+  await expect.element(screen.getByTestId("coach-job-ticket")).toHaveTextContent(/^Job ticket # \d{3}$/);
+  await expect.element(screen.getByText(/Job \d+ of \d+: A deleted file is still eating the disk/)).not.toBeInTheDocument();
   await typeCommand(screen, "df -h");
   await expect.element(screen.getByText(/\/dev\/sda1\s+40G\s+40G\s+0\s+100%\s+\//)).toBeInTheDocument();
   await typeCommand(screen, "lsof | grep deleted");
