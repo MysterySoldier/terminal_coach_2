@@ -1762,3 +1762,29 @@ test("Round 4.32: Settings and More screens render Discord invite link opening i
   const moreScreen = await renderApp("/more");
   await expect.element(moreScreen.getByTestId("discord-invite-link")).toBeVisible();
 });
+
+test("safe-area top/bottom padding on app shell and Coach input autoCorrect=off", async () => {
+  await page.viewport(390, 844);
+  const screen = await renderApp("/");
+
+  const homeMain = document.querySelector("main")!;
+  expect(homeMain.className).toContain("env(safe-area-inset-top)");
+  expect(homeMain.className).toContain("env(safe-area-inset-bottom)");
+
+  const navInner = document.querySelector('nav[aria-label="Bottom navigation"] > div')!;
+  expect(navInner.className).toContain("env(safe-area-inset-bottom)");
+  expect(navInner.className).not.toContain("py-1.5");
+
+  await screen.unmount();
+
+  const coachScreen = await renderApp("/coach?mode=hard&job=coach-website-down");
+  const coachMain = document.querySelector("main")!;
+  expect(coachMain.className).toContain("env(safe-area-inset-top)");
+  expect(coachMain.className).toContain("env(safe-area-inset-bottom)");
+
+  const coachInput = coachScreen.getByTestId("coach-command-input");
+  await expect.element(coachInput).toHaveAttribute("autocorrect", "off");
+  await expect.element(coachInput).toHaveAttribute("autocomplete", "off");
+  await expect.element(coachInput).toHaveAttribute("autocapitalize", "off");
+  await expect.element(coachInput).toHaveAttribute("spellcheck", "false");
+});

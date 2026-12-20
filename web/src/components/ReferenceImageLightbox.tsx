@@ -269,7 +269,7 @@ export function ReferenceImageLightbox({
       onMouseUp={handleMouseUp}
     >
       {/* Top bar with command name and Close button */}
-      <div className="absolute top-0 left-0 right-0 z-10 flex items-center justify-between p-4 bg-gradient-to-b from-black/80 to-transparent pointer-events-auto">
+      <div className="absolute top-0 left-0 right-0 z-10 flex items-center justify-between px-4 pb-4 pt-[calc(1rem+env(safe-area-inset-top))] bg-gradient-to-b from-black/80 to-transparent pointer-events-auto">
         <span className="font-mono text-sm font-semibold tracking-wide text-white/90">
           {commandName}
         </span>
@@ -318,7 +318,7 @@ export function ReferenceImageLightbox({
       </div>
 
       {/* Subtle hint bar at bottom */}
-      <div className="absolute bottom-4 left-0 right-0 pointer-events-none flex justify-center px-4">
+      <div className="absolute bottom-[calc(1rem+env(safe-area-inset-bottom))] left-0 right-0 pointer-events-none flex justify-center px-4">
         <span className="rounded-full bg-white/10 px-3 py-1 font-mono text-[11px] text-white/80 backdrop-blur-md">
           {scale > 1
             ? "Drag to pan · Double-tap or pinch to reset"

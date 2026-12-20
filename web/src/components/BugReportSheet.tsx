@@ -194,7 +194,7 @@ export function BugReportSheet({
     >
       <div
         data-testid="bug-report-sheet"
-        className="w-full max-w-lg rounded-t-2xl border border-border bg-card p-4 shadow-2xl sm:rounded-2xl"
+        className="w-full max-w-lg rounded-t-2xl border border-border bg-card px-4 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-2xl sm:rounded-2xl sm:pb-4"
       >
         <div className="flex items-center justify-between gap-2 border-b border-border/80 pb-2.5">
           <div className="flex items-center gap-2">

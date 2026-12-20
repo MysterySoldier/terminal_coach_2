@@ -1448,6 +1448,7 @@ export default function Coach({ initialMode, initialJobId, terminalFocus = false
               onKeyDown={handleKeyDown}
               autoComplete="off"
               autoCapitalize="off"
+              autoCorrect="off"
               spellCheck={false}
               style={commandColor ? { color: commandColor } : undefined}
               className="relative z-10 w-full bg-transparent font-mono text-xs text-foreground caret-phosphor outline-none focus-visible:outline-none disabled:cursor-not-allowed disabled:text-muted-foreground sm:text-sm"

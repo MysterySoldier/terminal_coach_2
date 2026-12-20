@@ -84,8 +84,8 @@ function CoachShellInner({ children }: { children: ReactNode }) {
         className={cn(
           "mx-auto flex w-full max-w-2xl flex-1 min-h-0 flex-col px-3 sm:px-5",
           isCoachScreen
-            ? "pb-[calc(3.5rem+env(safe-area-inset-bottom))] pt-2 sm:pb-16 sm:pt-4"
-            : "pb-24 pt-2.5 sm:pt-4",
+            ? "pb-[calc(3.5rem+env(safe-area-inset-bottom))] pt-[calc(0.5rem+env(safe-area-inset-top))] sm:pb-[calc(4rem+env(safe-area-inset-bottom))] sm:pt-[calc(1rem+env(safe-area-inset-top))]"
+            : "pb-[calc(6rem+env(safe-area-inset-bottom))] pt-[calc(0.625rem+env(safe-area-inset-top))] sm:pt-[calc(1rem+env(safe-area-inset-top))]",
         )}
       >
         {children}
@@ -127,7 +127,7 @@ function CoachShellInner({ children }: { children: ReactNode }) {
         aria-label="Bottom navigation"
         className="fixed inset-x-0 bottom-0 z-40 border-t border-border/85 bg-card/95 backdrop-blur-md"
       >
-        <div className="mx-auto grid max-w-2xl grid-cols-5 px-1 py-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))]">
+        <div className="mx-auto grid max-w-2xl grid-cols-5 px-1 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))]">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const active = item.match(location.pathname);
